@@ -1,6 +1,6 @@
 ---
 name: obsidian
-description: Expert knowledge for developing Obsidian plugins and themes using TypeScript, CodeMirror 6, and CSS variables - covers plugin lifecycle, Vault API, Workspace API, editor extensions, styling patterns, and the official Obsidian CLI (obsidian command, plugin:reload, eval, dev tools)
+description: Expert knowledge for developing Obsidian plugins and themes using TypeScript, CodeMirror 6, and CSS variables - covers plugin lifecycle, Vault API, Workspace API, editor extensions, styling patterns, Dataview plugin integration, and the official Obsidian CLI (obsidian command, plugin:reload, eval, dev tools)
 hash: 881a7930a553c0d8
 ---
 
@@ -59,6 +59,8 @@ export default class MyPlugin extends Plugin {
 
 ### Editor Integration
 
+Obsidian uses CodeMirror 6 for it's UI surface and when creating an advanced Obsidian plugin it's worth considering if a new CodeMirror 6 plugin should be built versus the more common approach of embedding inline HTML into a page. This is not a simple process but it has many reward, read the document below to get more details.
+
 - [CodeMirror 6](./codemirror-6.md) - State, view, decorations, extensions
 
 ### Styling
@@ -69,6 +71,10 @@ export default class MyPlugin extends Plugin {
 
 - [Bases API](./bases-api.md) - Custom database views (Obsidian 1.10+)
 - [Canvas API](./canvas-api.md) - Visual canvas manipulation
+
+### Integrations
+
+- [Dataview](./dataview.md) - Architecture, plugin API surface (`getAPI`, `FullIndex`, `DataArray`), index lifecycle events, maintenance status, and Datacore/Bases migration notes
 
 ### Tooling
 
