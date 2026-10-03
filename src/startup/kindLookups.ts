@@ -1,5 +1,6 @@
 import type KindModelPlugin from "~/main";
-import type { KindFrontmatter, KindLookup, TFile } from "~/types";
+import type { KindFrontmatter, KindLookup, Tag, TFile } from "~/types";
+import { getAllTags } from "obsidian";
 import { getKindPageByTag } from "~/page/getPageKinds";
 
 export async function refreshKindLookups(p: KindModelPlugin) {
@@ -44,21 +45,27 @@ function setKindLookups(p: KindModelPlugin) {
     k => o.getAbstractFileByPath(k),
   ).filter(i => i) as TFile[];
 
-  const kindLookups = kindFiles.map(
-    (k) => {
-      const cache = o.getFileCache(k.path);
-      const tags = cache?.tags || [];
-      const defnTag = tags.find(t => t.tag.startsWith(`#kind/`))?.tag as Tag;
+  const kindLookups: KindLookup[] = [];
 
-      return {
-        path: k.path,
-        name: k.basename,
-        fm: (cache?.frontmatter ?? {}) as KindFrontmatter,
-        defnTag,
-        tag: defnTag.split("/")[1],
-      } as KindLookup;
-    },
-  );
+  for (const k of kindFiles) {
+    const cache = o.getFileCache(k.path);
+    // include both frontmatter and inline tags
+    const tags = cache ? (getAllTags(cache) ?? []) : [];
+    const defnTag = tags.find(t => t.startsWith(`#kind/`)) as Tag | undefined;
+
+    if (!defnTag) {
+      p.warn(`the Kind definition page "${k.path}" has no "#kind/..." tag; skipping it in Kind lookups`);
+      continue;
+    }
+
+    kindLookups.push({
+      path: k.path,
+      name: k.basename,
+      fm: (cache?.frontmatter ?? {}) as KindFrontmatter,
+      defnTag,
+      tag: defnTag.split("/")[1],
+    } as KindLookup);
+  }
 
   for (const l of kindLookups) {
     p.kindTagLookup.set(l.tag, l);
