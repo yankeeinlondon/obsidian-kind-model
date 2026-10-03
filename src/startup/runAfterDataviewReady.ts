@@ -16,6 +16,20 @@ function isDataviewReady(p: KindModelPlugin): boolean {
   return (api as { index?: { initialized?: boolean } } | undefined)?.index?.initialized ?? false;
 }
 
+/**
+ * Reports a failed deferred task without letting the error escape;
+ * `p.error()` throws after logging, which would otherwise abort any
+ * remaining tasks in the queue.
+ */
+function reportTaskFailure(p: KindModelPlugin, error: unknown) {
+  try {
+    p.error(`Deferred Dataview task failed`, error);
+  }
+  catch {
+    // already reported via Notice + console
+  }
+}
+
 async function watchForChange(p: KindModelPlugin, attempts: number = 0) {
   if (isDataviewReady(p)) {
     p.dvStatus = "ready";
@@ -27,7 +41,7 @@ async function watchForChange(p: KindModelPlugin, attempts: number = 0) {
         await task();
       }
       catch (error) {
-        p.error(`Deferred Dataview task failed`, error);
+        reportTaskFailure(p, error);
       }
     }
     p.dataviewWatcherRunning = false;
@@ -63,7 +77,7 @@ export function deferUntilDataviewReady(p: KindModelPlugin) {
         await task();
       }
       catch (error) {
-        p.error(`Deferred Dataview task failed`, error);
+        reportTaskFailure(p, error);
       }
     }
     else {

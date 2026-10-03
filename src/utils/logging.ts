@@ -90,16 +90,23 @@ function error<TLevel extends LogLevel>(_level: TLevel) {
     const errorMsg = msg(args) || "Unknown error";
     new Notice(`Kind Model Error: ${errorMsg}. See developer console for details.`, 6000);
 
-    class KindModelError extends Error {
-      kind: "KindModel Error";
+    // log underlying errors so their original stack traces aren't lost
+    const causes = args.filter(i => i instanceof Error);
+    for (const cause of causes) {
+      console.error(`KM: ${errorMsg}\n${cause.stack ?? cause.message}`);
+    }
 
-      constructor(msg: string) {
-        super(msg);
+    class KindModelError extends Error {
+      kind = "KindModel Error" as const;
+
+      constructor(msg: string, options?: { cause?: unknown }) {
+        super(msg, options);
       }
     }
 
     throw new KindModelError(
       args.map(i => String(i)).join(", ") || "Kind Model error",
+      causes.length > 0 ? { cause: causes[0] } : undefined,
     );
   };
 }
