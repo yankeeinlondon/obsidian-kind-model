@@ -52,8 +52,8 @@ commit agent="opencode" *args="":
     @echo ""
     @echo -e "{{ bold }}{{ blue }}Staged Files:{{ reset }}"
     @sniff repo staged-files || ( echo "No Staged Files! Nothing to do ..." && exit 1 )
-    @claudine compose --{{ agent }} "@prompts/commit.md" --op "commit" --quiet -y {{ args }}
-    @just _speak "git commits completed in rusty-biscuit monorepo"
+    @claudine compose "@prompts/commit.md" --op "commit" --quiet -y {{ args }}
+    @just _speak "git commits completed in obsidian's Kind Model plugin"
     @sniff repo git-status --compact 2>/dev/null || exit 0
     @echo
 
