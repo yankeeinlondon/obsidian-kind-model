@@ -46,13 +46,13 @@ _install path pkg_name binary="" *args="":
     just _play drop-4 || exit 0
 
 # commits all the staged changes with OpenCode (model is MODEL or COMMIT_MODEL)
-commit agent="opencode" *args="":
+commit *args="":
     @echo ""
     @echo -e "Committing staged changes in the {{ bold }}Kind Model Plugin{{ reset }} to git"
     @echo ""
     @echo -e "{{ bold }}{{ blue }}Staged Files:{{ reset }}"
     @sniff repo staged-files || ( echo "No Staged Files! Nothing to do ..." && exit 1 )
-    @claudine compose "@prompts/commit.md" --op "commit" --quiet -y {{ args }}
+    @claudine compose "~/.claude/prompts/commit.md" --op "commit" --quiet -y {{ args }}
     @just _speak "git commits completed in obsidian's Kind Model plugin"
     @sniff repo git-status --compact 2>/dev/null || exit 0
     @echo

@@ -32,3 +32,6 @@ IgnoreList
 .ai/draft 
 .gemini-clipboard
 .claudine/tmp/
+
+test-vault
+prod-vault
