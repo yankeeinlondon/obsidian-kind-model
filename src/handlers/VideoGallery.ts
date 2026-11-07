@@ -400,12 +400,13 @@ export const VideoGallery = createHandlerV2("VideoGallery")
         `</div>`,
       ].join("\n");
 
-      render.render(dom);
+      await render.render(dom);
 
       console.log("[VideoGallery] Rendered, attaching click handlers...");
 
-      // Attach click handlers
-      const galleryEl = document.querySelector(`[data-gallery-id="${galleryId}"]`);
+      // Search within the render container so auto-refresh also works while
+      // rendering into a detached temporary element.
+      const galleryEl = page.container.querySelector(`[data-gallery-id="${galleryId}"]`);
       if (!galleryEl) {
         console.error("[VideoGallery] Gallery element not found after render");
         return false;
