@@ -780,7 +780,7 @@ export function showClassifications(p: KindModelPlugin) {
     const items = classifications.map((i) => {
       const link = linkTemplate(p)({ css: { "white-space": "nowrap" } });
       const typeTag = isDvPage(i.type)
-        ? asDisplayTag(getTypeTag(p)(i.type) as string, true)
+        ? typeLabel(i.type, getTypeTag(p)(i.type))
         : "";
 
       const showType = i.type ? `[ ${link(i.type, { display: typeTag })} ] ` : "";
@@ -842,6 +842,22 @@ export function showClassifications(p: KindModelPlugin) {
       ? `<div class="km-classification-list">${show}</div>`
       : `<span class="km-classification">${show}</span>`;
   };
+}
+
+/**
+ * The label to show for a page's **Type**.
+ *
+ * A `type` property may point at a page which has no `#type/...` tag, so this
+ * falls back to the page's kind definition tag (`#kind/event` -> `#event`) and
+ * then to the page's name.
+ */
+export function typeLabel(page: DvPage, typeTag: string | undefined): string {
+  const kindTag = (Array.from(page.file.tags) as string[])
+    .find(tag => tag.startsWith("#kind/"))
+    ?.slice("#kind/".length);
+  const tag = typeTag || kindTag;
+
+  return tag ? asDisplayTag(tag, true) : escapeHtml(page.file.name);
 }
 
 /**
