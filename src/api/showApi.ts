@@ -38,6 +38,7 @@ import {
   isPageReference,
   isValidPath,
 } from "~/type-guards";
+import { escapeHtml } from "~/utils/html";
 import { createVaultLink } from "./createVaultLink";
 import { formattingApi } from "./formattingApi";
 import { getPath } from "./getPath";
@@ -519,6 +520,10 @@ interface InternalLinkOpt {
 /**
  * Creates a link to another page in the vault and ensures
  * that the expected Obsidian classes are included.
+ *
+ * - `name` and `path` are escaped here: file names can contain `"` and other
+ * characters which would otherwise break out of the HTML attributes
+ * - `display` is treated as HTML; callers must escape plain text
  */
 function internalLink(
   name: string,
@@ -532,14 +537,17 @@ function internalLink(
         // we need a wrapper because Obsidian may overwrite the "style" prop
         // placed on the `<a>` node
         `<span class="link-wrapper" style="${cssFromDefinition(opt.css || {}, "", true)}">`,
-        `<a data-href="${name}" href="${path}" `,
+        `<a data-href="${escapeHtml(name)}" href="${escapeHtml(path)}" `,
         `class="internal-link data-link-icon data-link-icon-after data-link-text" `,
         `target="_blank" rel="noopener">`,
         display,
         `</a>`,
-        `<span>`,
+        `</span>`,
       ].join("");
 }
+
+// aliased because `~/api` also re-exports `internalLink` from `formattingApi`
+export { internalLink as internalLinkHtml };
 
 export interface HtmlLinkOpt {
   /**
@@ -598,13 +606,13 @@ export function htmlLink(p: KindModelPlugin) {
     if (page) {
       const name = page.file.name;
       const path = stripTrailing(page.file.path, ".md");
-      const display = opt?.display || page.file.name || page.file.path;
+      const display = opt?.display || escapeHtml(page.file.name || page.file.path);
 
       return `<span>${opt?.pre || ""}${internalLink(name, path, block(display))}${opt?.post || ""}</span>`;
     }
     else {
       if (isFuturePage(ref)) {
-        const display = opt?.display || ref.file.name;
+        const display = opt?.display || escapeHtml(ref.file.name);
 
         return internalLink(ref.file.name, ref.file.name, block(display));
       }
@@ -615,7 +623,7 @@ export function htmlLink(p: KindModelPlugin) {
 
     if (opt?.createPageWhereMissing && isValidPath(ref)) {
       const parts = ref.split("/");
-      const display = opt.display || parts.pop() || "";
+      const display = opt.display || escapeHtml(parts.pop());
       const normalizedDisplay = isString(display)
         ? stripTrailing(display, ".md")
         : display;

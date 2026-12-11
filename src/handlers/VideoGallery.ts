@@ -3,6 +3,7 @@ import type { PageContent } from "../helpers/pageContent";
 import type { PagePath } from "../types/general";
 import { type } from "arktype";
 import { pageContent } from "../helpers/pageContent";
+import { escapeHtml } from "../utils/html";
 import { extractVideoId, getYouTubeThumbnail, getYouTubeThumbnailHD } from "../helpers/youtube";
 import { createHandlerV2 } from "./createHandler";
 import { registerHandler } from "./registry";
@@ -387,12 +388,12 @@ export const VideoGallery = createHandlerV2("VideoGallery")
           return [
             `    <div class="km-video-card" data-video-url="${v.url}" data-video-index="${index}">`,
             `      <div class="km-thumbnail-container">`,
-            `        <img src="${thumbUrl}" alt="${v.title}" loading="lazy">`,
+            `        <img src="${thumbUrl}" alt="${escapeHtml(v.title)}" loading="lazy">`,
             `        <div class="km-play-overlay">`,
             `          <div class="km-play-icon"></div>`,
             `        </div>`,
             `      </div>`,
-            `      <a aria-label="${v.filepath}" data-href="${v.filepath}" class="km-video-title" data-link-path="${v.filepath}">${v.title}</a>`,
+            `      <a aria-label="${escapeHtml(v.filepath)}" data-href="${escapeHtml(v.filepath)}" class="km-video-title" data-link-path="${escapeHtml(v.filepath)}">${escapeHtml(v.title)}</a>`,
             `    </div>`,
           ].join("\n");
         }),

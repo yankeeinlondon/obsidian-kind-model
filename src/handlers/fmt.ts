@@ -12,6 +12,7 @@ import type {
 import { cssFromDefinition, ensureLeading } from "inferred-types";
 import { renderListItems, style } from "~/api";
 import { isDvPage, isLink } from "~/type-guards";
+import { escapeHtml } from "~/utils/html";
 import {
   BUG_ICON,
   ERROR_ICON,
@@ -265,13 +266,17 @@ export function fmt(p: KindModelPlugin) {
       ref: DvPage | Link,
       opt?: LinkOptions & { title?: string },
     ) => {
-      const link = (href: string, title: string) =>
+      const anchor = (href: string, title: string) =>
         `<a data-tooltip-position="top" aria-label="${href}" data-href="${href}" class="internal-link data-link-icon data-link-text" _target="_blank" rel="noopener" data-link-path="${href}" style="">${title}</a>`;
 
+      // paths and file names may contain `"` and other HTML special characters
+      const link = (path: string, title: string) =>
+        anchor(escapeHtml(path), title);
+
       return isDvPage(ref)
-        ? link(ref.file.path, opt?.title || ref.file.name)
+        ? link(ref.file.path, opt?.title || escapeHtml(ref.file.name))
         : isLink(ref)
-          ? link(ref.path, opt?.title || ref?.hover || "link")
+          ? link(ref.path, opt?.title || escapeHtml(ref?.hover || "link"))
           : "";
     },
 
